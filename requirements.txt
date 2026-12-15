@@ -3,4 +3,7 @@ tenacity==9.0.0
 python-dotenv==1.0.1
 rich==13.9.4
 pyarrow==26.0.0
-pandas==2.2.3
+pandas==2.3.3
+duckdb>=1.2.0
+dbt-core>=1.9.0
+dbt-duckdb>=1.9.0

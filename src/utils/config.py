@@ -3,9 +3,9 @@ from pathlib import Path
 # Caminhos base
 ROOT_DIR = Path(__file__).resolve().parents[2]
 DATA_DIR = ROOT_DIR / "data"
-BRONZE_DIR = ROOT_DIR / "bronze"
-SILVER_DIR = ROOT_DIR / "silver"
-GOLD_DIR = ROOT_DIR / "gold"
+BRONZE_DIR = DATA_DIR / "bronze"
+SILVER_DIR = DATA_DIR / "silver"
+GOLD_DIR = DATA_DIR / "gold"
 
 # PokeAPI
 POKEAPI_BASE_URL = "https://pokeapi.co/api/v2/"
