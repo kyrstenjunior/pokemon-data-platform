@@ -22,7 +22,7 @@ class PokeAPIClient:
     )
 
     def get(self, endpoint: str, params: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
-        url = f"{self.base_url}/{endpoint.lstrip('/')}"
+        url = f"{self.base_url.rstrip('/')}/{endpoint.lstrip('/')}"
 
         logger.debug(f"Requesting: {url} | params={params}")
 
