@@ -1,0 +1,147 @@
+import json
+from pathlib import Path
+from typing import Any, Dict, List
+
+import pandas as pd
+
+from src.utils.config import BRONZE_DIR, SILVER_DIR
+from src.utils.logger import get_logger
+
+logger = get_logger(__name__)
+
+def load_json_files(folder: Path) -> List[Dict[str, Any]]:
+    """"Carrega todos os arquivos JSON de uma pasta."""
+    data = []
+    for file_path in sorted(folder.glob("*.json")):
+        with open(file_path, "r", encoding="utf-8") as f:
+            data.append(json.load(f))
+    return data
+
+def process_pokemon(pokemon_data: List[Dict[str, Any]]):
+    """Processa os dados de Pokémon e gera as tabelas relacionadas."""
+
+    pokemon_rows = []
+    types_rows = []
+    abilities_rows = []
+    stats_rows = []
+
+    for p in pokemon_data:
+        # Tabela Principal
+        pokemon_rows.append({
+            "pokemon_id": p["id"],
+            "name": p["name"],
+            "height": p["height"],
+            "weight": p["weight"],
+            "base_experience": p.get("base_experience"),
+            "order": p.get("order"),
+            "is_default": p.get("is_default")
+        })
+
+        # Types (N:N)
+        for t in p.get("types", []):
+            types_rows.append({
+                "pokemon_id": p["id"],
+                "type_id": t["type"]["url"].rstrip("/").split("/")[-1],
+                "type_name": t["type"]["name"],
+                "slot": t["slot"]
+            })
+
+        # Abilities (N:N)
+        for a in p.get("abilities", []):
+            abilities_rows.append({
+                "pokemon_id": p["id"],
+                "ability_id": a["ability"]["url"].rstrip("/").split("/")[-1],
+                "ability_name": a["ability"]["name"],
+                "is_hidden": a["is_hidden"],
+                "slot": a["slot"]
+            })
+
+        # Stats
+        for s in p.get("stats", []):
+            stats_rows.append({
+                "pokemon_id": p["id"],
+                "stat_name": s["stat"]["name"],
+                "base_stat": s["base_stat"],
+                "effort": s["effort"]
+            })
+
+    # Criar DataFrames
+    df_pokemon = pd.DataFrame(pokemon_rows)
+    df_pokemon_type = pd.DataFrame(types_rows)
+    df_pokemon_abilities = pd.DataFrame(abilities_rows)
+    df_pokemon_stats = pd.DataFrame(stats_rows)
+
+    return df_pokemon, df_pokemon_type, df_pokemon_abilities, df_pokemon_stats
+
+def process_types(types_data: List[Dict[str, Any]]) -> pd.DataFrame:
+    rows = []
+
+    for t in types_data:
+        rows.append({
+            "type_id": t["id"],
+            "name": t["name"],
+            "generation": t.get("generation", {}).get("name"),
+            "damage_class": t.get("move_damage_class", {}).get("name") if t.get("move_damage_class") else None
+        })
+    return pd.DataFrame(rows)
+
+def process_abilities(abilities_data: List[Dict[str, Any]]) -> pd.DataFrame:
+    rows = []
+
+    for a in abilities_data:
+        # Pega a descrição em inglês (se existir)
+        effect = None
+        for entry in a.get("effect_entries", []):
+            if entry.get("language", {}).get("name") == "en":
+                effect = entry.get("short_effect")
+                break
+
+        rows.append({
+            "ability_id": a["id"],
+            "name": a["name"],
+            "is_main_series": a.get("is_main_series"),
+            "generation": a.get("generation", {}).get("name"),
+            "short_effect": effect
+        })
+
+    return pd.DataFrame(rows)
+
+def save_parquet(df: pd.DataFrame, name: str):
+    """Salva um DataFrame em Parquet na camada Silver"""
+    output_path = SILVER_DIR / f"{name}.parquet"
+    df.to_parquet(output_path, index=False)
+    logger.info(f"Salvo: {output_path} | {len(df)} registros")
+
+def bronze_to_silver():
+    logger.info("Iniciando transformação Bronze -> Silver...")
+
+    # Garante que a pasta existe
+    SILVER_DIR.mkdir(parents=True, exist_ok=True)
+
+    # 1. Carregar dados brutos
+    logger.info("Carregando arquivos da camada Bronze...")
+    pokemon_data = load_json_files(BRONZE_DIR / "pokemon")
+    types_data = load_json_files(BRONZE_DIR / "types")
+    abilities_data = load_json_files(BRONZE_DIR / "abilities")
+
+    logger.info(f"Pokémons carregados: {len(pokemon_data)}")
+    logger.info(f"Types carregados: {len(types_data)}")
+    logger.info(f"Abilities carregados: {len(abilities_data)}")
+
+    # 2. Processar
+    df_pokemon, df_pokemon_types, df_pokemon_abilities, df_pokemon_stats = process_pokemon(pokemon_data)
+    df_types = process_types(types_data)
+    df_abilities = process_abilities(abilities_data)
+
+    # 3. Salvar em Parquet
+    save_parquet(df_pokemon, "pokemon")
+    save_parquet(df_pokemon_types, "pokemon_types")
+    save_parquet(df_pokemon_abilities, "pokemon_abilities")
+    save_parquet(df_pokemon_stats, "pokemon_stats")
+    save_parquet(df_types, "types")
+    save_parquet(df_abilities, "abilities")
+
+    logger.info("Transformação Bronze -> Silver finalizada com sucesso!")
+
+if __name__ == "__main__":
+    bronze_to_silver()
