@@ -1,6 +1,8 @@
 # Ambiente
 .venv/
 venv/
+.local-env/
+local-env/
 __pycache__/
 *.py[cod]
 *.egg-info/
