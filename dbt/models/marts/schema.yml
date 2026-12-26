@@ -1,0 +1,31 @@
+version: 2
+models:
+  - name: dim_pokemon
+    description: Dimensão de Pokémon enriquecida com tipos primário, secundário e combinação.
+    columns:
+      - name: pokemon_id
+        tests:
+          - unique
+          - not_null
+      - name: pokemon_name
+        tests:
+          - not_null
+
+  - name: fact_pokemon_stats
+    description: "Fato com stats base pivotados e soma total por Pokémon."
+    columns:
+      - name: pokemon_id
+        tests:
+          - unique
+          - not_null
+      - name: total_base_stats
+        tests:
+          - not_null
+
+  - name: agg_stats_by_type
+    description: "Agregação analítica de stats e contagem de Pokémon por tipo."
+    columns:
+      - name: type_name
+        tests:
+          - unique
+          - not_null

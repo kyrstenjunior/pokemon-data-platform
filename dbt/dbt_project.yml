@@ -1,0 +1,21 @@
+name: pokemon_data_platform
+version: 1.0.0
+config-version: 2
+profile: pokemon_data_platform
+model-paths:
+  - models
+test-paths:
+  - tests
+models: 
+  pokemon_data_platform:
+    # Usando view ao invés de tabela na camada silver por ser leve.
+    # Economiza espaço no disco e rápido para construir,
+    # pois os dados são calculados na hora da consulta
+    staging:
+      +materialized: view
+      +schema: staging
+    # O DBT criará tabela física no banco, por ser a camada final para consumo.
+    # Camada mais pesada, dados físicos torna a leitura mais rápida.
+    marts:
+      +materialized: table
+      +schema: gold

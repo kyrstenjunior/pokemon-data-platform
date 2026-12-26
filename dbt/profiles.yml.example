@@ -1,0 +1,7 @@
+pokemon_data_platform:
+  target: dev 
+  outputs:
+    dev:
+      type: duckdb
+      path: ./data/gold/pokemon_analytics.duckdb
+      threads: 4
