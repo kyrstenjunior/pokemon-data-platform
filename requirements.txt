@@ -7,3 +7,5 @@ pandas==2.3.3
 duckdb>=1.2.0
 dbt-core>=1.9.0
 dbt-duckdb>=1.9.0
+streamlit>=1.40.0
+plotly>=5.24.0
