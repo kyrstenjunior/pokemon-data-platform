@@ -14,7 +14,7 @@ MAX_RETRIES = 3
 
 # Controle de volume (importante para não demorar horas)
 # Coloque None para extrair tudo
-POKEMON_LIMIT = 151    # 1ª geração (bom para começar)
+POKEMON_LIMIT = 20    # 1ª geração (bom para começar)
 
 # Delay entre as requisições
 REQUEST_DELAY = 0.2
