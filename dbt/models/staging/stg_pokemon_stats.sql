@@ -1,6 +1,6 @@
 with source as (
     select *
-    from read_parquet('../data/silver/pokemon.parquet')
+    from read_parquet('../data/silver/pokemon_stats.parquet')
 )
 
 select
@@ -10,4 +10,4 @@ select
     cast(effort as integer) as effort
 from source
 where pokemon_id is not null
-    and stat_id is not null
+    and stat_name is not null
