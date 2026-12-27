@@ -1,0 +1,94 @@
+name: Pokémon Data Platform Pipeline
+
+on:
+    # Permite rodar manualmente pelo Github
+    workflow_dispatch:
+
+    # Roda automaticamente quando houver push na main
+    push:
+        branches: ["main"]
+        paths:
+            - "src/**"
+            - "dbt/**"
+            - "requirements.txt"
+            - ".github/workflows/pipeline.yml"
+
+jobs:
+    pipeline:
+        runs-on: ubunto-latest
+
+        steps:
+            # 1. Checkout do código
+            - name: Checkout repository
+              uses: actions/checkout@v4
+            
+            # 2. Configurar Python
+            - name: Set up Python
+              uses: actions/setup-python@v5
+              with:
+                python-version: "3.11"
+                cache: "pip"
+
+            # 3. Instalar dependências
+            - name: Install dependences
+              run: |
+                python -m pip install --upgrade pip
+                pip install -r requirements.txt
+            
+            # 4. Criar pastas de dados
+            - name: Create data directories
+              run: |
+                mkdir -p data/bronze/pokemon
+                mkdir -p data/bronze/types
+                mkdir -p data/bronze/abilities
+                mkdir -p data/silver
+                mkdir -p data/gold
+
+            # 5. Ingestão limitada (para o CI não demorar muito)
+            - name: Run limited ingestion (CI)
+              env:
+                # Força um limite pequeno só no CI
+                POKEMON_LIMIT_CI: "30"
+              run: |
+                # Temporariamente reduz o limite para o CI
+                python -c "
+                from pathlib import Path
+                import src.utils.config as config
+                print(f'Limite atual: {config.POKEMON_LIMIT}')
+                "
+
+                # Roda a extração (usa o POKEMON_LIMIT do config.py)
+                # Para deixar o CI mais rápido, você pode temporariamente
+                # mudar POKEMON_LIMIT para 20~30 no config antes do push.
+                python -m src.ingestion.extract_pokemon
+                python -m src.ingestion.extract_types
+                python -m src.ingestion.extract_abilities
+
+            # 6. Transformação Bronze -> Silver
+            - name: Bronze to Silver
+              run: python -m src.transformation.bronze_to_silver
+
+            # 7. Configurar profiles.yml para o CI
+            - name: Create dbt profiles.yml
+              working-directory: dbt
+              run: |
+                cat > profiles.yml << EOF
+                pokemon_data_platform:
+                    target: dev
+                    outputs:
+                        dev:
+                            type: duckdb
+                            path: "../data/gold/pokemon.duckdb"
+                            threads: 4
+                EOF
+                      
+
+            # 8. dbt run
+            - name: dbt run
+              working-directory: dbt
+              run: dbt run
+
+            # 9. dbt test
+            - name: dbt test
+              working-directory: dbt
+              run: dbt test
