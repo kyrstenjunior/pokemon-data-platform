@@ -17,25 +17,27 @@ st.set_page_config(
 # =========================================================
 ROOT_DIR = Path(__file__).resolve().parents[1]
 SILVER_DIR = ROOT_DIR / "data" / "silver"
+SAMPLE_DIR = Path(__file__).resolve().parent / "data_sample"
+DATA_DIR = SILVER_DIR if (SILVER_DIR / "pokemon.parquet").exists() else SAMPLE_DIR
 
 # =========================================================
 # Funções de carregamento (com cache para performance)
 # =========================================================
 @st.cache_data
 def load_pokemon():
-    return pd.read_parquet(SILVER_DIR / "pokemon.parquet")
+    return pd.read_parquet(DATA_DIR / "pokemon.parquet")
 
 @st.cache_data
 def load_pokemon_types():
-    return pd.read_parquet(SILVER_DIR / "pokemon_types.parquet")
+    return pd.read_parquet(DATA_DIR / "pokemon_types.parquet")
 
 @st.cache_data
 def load_pokemon_stats():
-    return pd.read_parquet(SILVER_DIR / "pokemon_stats.parquet")
+    return pd.read_parquet(DATA_DIR / "pokemon_stats.parquet")
 
 @st.cache_data
 def load_types():
-    return pd.read_parquet(SILVER_DIR / "types.parquet")
+    return pd.read_parquet(DATA_DIR / "types.parquet")
 
 # =========================================================
 # Carregar dados
