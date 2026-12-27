@@ -16,7 +16,6 @@ types_agg as (
 select
     p.pokemon_id,
     p.pokemon_name,
-    p.pokemon_order,
     p.pokedex_order,
     p.height_dm,
     p.weight_hg,
