@@ -1,4 +1,5 @@
 # ⚡ Pokémon Data Platform
+[![Streamlit App](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://pokemon-data-platform.streamlit.app)
 
 Pipeline end-to-end de Engenharia de Dados com arquitetura **Medallion (Bronze → Silver → Gold)** usando **PokeAPI**, **Python**, **Parquet**, **DuckDB**, **dbt Core**, **GitHub Actions** e **Streamlit**.
 
@@ -21,6 +22,11 @@ flowchart LR
 * **Silver (data/silver/)**: Dados limpos, tipados e normalizados em modelo relacional salvo em Parquet (pokemon, pokemon_types, pokemon_abilities, pokemon_stats, types, abilities).
 * **Gold (data/gold/)**: Camada analítica construída com dbt Core + DuckDB (dim_pokemon, fact_pokemon_stats, agg_stats_by_type) validada por testes automatizados (unique, not_null).
 * **Visualização (streamlit_app/app.py)**: Dashboard interativo construído com Streamlit e Plotly.
+
+## 🌐 Demonstração ao vivo
+
+Acesse o dashboard interativo em produção:
+**[pokemon-data-platform.streamlit.app](https://pokemon-data-platform.streamlit.app)**
 
 ---
 
