@@ -191,7 +191,7 @@ with tab2:
         .groupby("type_name")["base_stat"]
         .mean()
         .reset_index()
-        .sort_values("base_stats", ascending=False)
+        .sort_values("base_stat", ascending=False)
     )
 
     fig_avg = px.bar(
