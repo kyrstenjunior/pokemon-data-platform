@@ -106,6 +106,56 @@ def process_abilities(abilities_data: List[Dict[str, Any]]) -> pd.DataFrame:
 
     return pd.DataFrame(rows)
 
+def process_species(species_data: list[dict]) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """Processa species e gera tabelas pokemon_species e generations"""
+    species_rows = []
+    generations_set = set()
+
+    for s in species_data:
+        generation_name = s.get("generation", {}).get("name")
+        evolution_chain_url = s.get("evolution_chain", {}).get("url", "")
+        evolution_chain_id = None
+
+        if evolution_chain_url:
+            evolution_chain_id = evolution_chain_url.rstrip("/").split("/")[-1]
+
+        # Generation
+        if generation_name:
+            generations_set.add(generation_name)
+
+        species_rows.append({
+            "species_id": s["id"],
+            "name": s["name"],
+            "generation_name": generation_name,
+            "evolution_chain_id": int(evolution_chain_id) if evolution_chain_id else None,
+            "is_legendary": s.get("is_legendary", False),
+            "is_mythical": s.get("is_mythical", False),
+            "is_baby": s.get("is_baby", False),
+            "capture_rate": s.get("capture_rate"),
+            "base_happiness": s.get("base_happiness"),
+            "growth_rate_name": s.get("growth_rate", {}).get("name"),
+            "color_name": s.get("color", {}).get("name"),
+            "habitat_name": s.get("habitat", {}).get("name") if s.get("habitat") else None,
+            "shape_name": s.get("shape", {}).get("name") if s.get("shape") else None
+        })
+
+        df_species = pd.DataFrame(species_rows)
+
+        # Tabela de generations
+        generations_rows = []
+        for idx, gen_name in enumerate(sorted(generations_set), start=1):
+            # generation-i -> Generation I
+            display = gen_name.replace("generation-", "Generation ").upper()
+            generations_rows.append({
+                "generation_id": idx,
+                "generation_name": gen_name,
+                "display_name": display
+            })
+
+        df_generations = pd.DataFrame(generations_rows)
+
+        return df_species, df_generations
+
 def save_parquet(df: pd.DataFrame, name: str):
     """Salva um DataFrame em Parquet na camada Silver"""
     output_path = SILVER_DIR / f"{name}.parquet"
@@ -123,15 +173,18 @@ def bronze_to_silver():
     pokemon_data = load_json_files(BRONZE_DIR / "pokemon")
     types_data = load_json_files(BRONZE_DIR / "types")
     abilities_data = load_json_files(BRONZE_DIR / "abilities")
+    species_data = load_json_files(BRONZE_DIR / "species")
 
     logger.info(f"Pokémons carregados: {len(pokemon_data)}")
     logger.info(f"Types carregados: {len(types_data)}")
     logger.info(f"Abilities carregados: {len(abilities_data)}")
+    logger.info(f"Species carregadas: {len(species_data)}")
 
     # 2. Processar
     df_pokemon, df_pokemon_types, df_pokemon_abilities, df_pokemon_stats = process_pokemon(pokemon_data)
     df_types = process_types(types_data)
     df_abilities = process_abilities(abilities_data)
+    df_species, df_generations = process_species(species_data)
 
     # 3. Salvar em Parquet
     save_parquet(df_pokemon, "pokemon")
@@ -140,6 +193,8 @@ def bronze_to_silver():
     save_parquet(df_pokemon_stats, "pokemon_stats")
     save_parquet(df_types, "types")
     save_parquet(df_abilities, "abilities")
+    save_parquet(df_species, "pokemon_species")
+    save_parquet(df_generations, "generations")
 
     logger.info("Transformação Bronze -> Silver finalizada com sucesso!")
 

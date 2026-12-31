@@ -10,6 +10,9 @@ models:
       - name: pokemon_name
         tests:
           - not_null
+      - name: generation_name
+        tests:
+          - not_null
 
   - name: fact_pokemon_stats
     description: "Fato com stats base pivotados e soma total por Pokémon."
@@ -26,6 +29,14 @@ models:
     description: "Agregação analítica de stats e contagem de Pokémon por tipo."
     columns:
       - name: type_name
+        tests:
+          - unique
+          - not_null
+
+  - name: agg_stats_by_generation
+    description: "Agregação de stats e contagens por geração."
+    columns:
+      - name: generation_name
         tests:
           - unique
           - not_null

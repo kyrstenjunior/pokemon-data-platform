@@ -13,6 +13,10 @@ types_agg as (
     group by pokemon_id
 )
 
+species as (
+    select * from {{ ref('stg_pokemon_species') }}
+)
+
 select
     p.pokemon_id,
     p.pokemon_name,
@@ -24,7 +28,17 @@ select
     coalesce(t.type_combination, 'unknown') as type_combination,
     coalesce(t.type_count, 0) as type_count,
     t.primary_type,
-    t.secondary_type
+    t.secondary_type,
+    s.generation_name,
+    s.is_legendary,
+    s.is_mythical,
+    s.is_baby,
+    s.capture_rate,
+    s.base_happiness,
+    s.color_name,
+    s.habitat_name
 from pokemon p
 left join types_agg t
     on p.pokemon_id = t.pokemon_id
+left join species s
+    on p.pokemon_id = s.species_id
