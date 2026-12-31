@@ -80,17 +80,15 @@ jobs:
                     outputs:
                         dev:
                             type: duckdb
-                            path: "../data/gold/pokemon.duckdb"
+                            path: "data/gold/pokemon.duckdb"
                             threads: 4
                 EOF
                       
 
             # 8. dbt run
             - name: dbt run
-              working-directory: dbt
-              run: dbt run
+              run: dbt run --project-dir dbt --profiles-dir dbt
 
             # 9. dbt test
             - name: dbt test
-              working-directory: dbt
-              run: dbt test
+              run: dbt test --project-dir dbt --profiles-dir dbt
