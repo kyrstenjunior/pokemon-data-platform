@@ -11,7 +11,7 @@ types_agg as (
         max(case when slot = 2 then type_name end) as secondary_type
     from {{ ref('stg_pokemon_types') }}
     group by pokemon_id
-)
+),
 
 species as (
     select * from {{ ref('stg_pokemon_species') }}

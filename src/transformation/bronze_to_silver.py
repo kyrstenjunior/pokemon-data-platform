@@ -111,6 +111,19 @@ def process_species(species_data: list[dict]) -> tuple[pd.DataFrame, pd.DataFram
     species_rows = []
     generations_set = set()
 
+    if not species_data:
+        # Retorna DataFrames vazios com as colunas corretas
+        df_species = pd.DataFrame(columns=[
+            "species_id", "name", "generation_name", "evolution_chain_id",
+            "is_legendary", "is_mythical", "is_baby", "capture_rate",
+            "base_happiness", "growth_rate_name", "color_name",
+            "habitat_name", "shape_name"
+        ])
+        df_generations = pd.DataFrame(columns=[
+            "generation_id", "generation_name", "display_name"
+        ])
+        return df_species, df_generations
+
     for s in species_data:
         generation_name = s.get("generation", {}).get("name")
         evolution_chain_url = s.get("evolution_chain", {}).get("url", "")
