@@ -11,7 +11,7 @@ select
     count(distinct p.pokemon_id) as pokemon_count,
     count(distinct case when p.is_legendary then p.pokemon_id end) as lengendary_count,
     count(distinct case when p.is_mythical then p.pokemon_id end) as mythical_count,
-    round(avg(s.total_base_stats), 1) as avg_total_base_stats,
+    round(avg(s.total_base_stat), 1) as avg_total_base_stats,
     round(avg(s.hp), 1) as avg_hp,
     round(avg(s.attack), 1) as avg_attack,
     rount(avg(s.defense), 1) as avg_defense,
