@@ -110,6 +110,7 @@ Você pode rodar os comandos via Python diretamente (recomendado no Windows se n
 python -m src.ingestion.extract_pokemon
 python -m src.ingestion.extract_types
 python -m src.ingestion.extract_abilities
+python -m src.ingestion.extract_species
 ```
 
 **Transformação (Camada Silver):**
@@ -142,6 +143,7 @@ O projeto conta com testes automatizados no **dbt** (`models/marts/schema.yml`) 
 * `not_null` e `unique` em `fact_pokemon_stats.pokemon_id`
 * `not_null` em `fact_pokemon_stats.total_base_stat`
 * `not_null` e `unique` em `agg_stats_by_type.type_name`
+* `not_null` e `unique` em `agg_stats_by_generation.generation_name`
 
 O workflow no **GitHub Actions** executa a validação contínua garantindo que o pipeline e os testes do dbt passem sem erros a cada alteração.
 
@@ -157,7 +159,7 @@ Todas as escolhas arquiteturais e trade-offs do projeto estão documentados em [
 
 * Conectar o dashboard Streamlit diretamente às tabelas Gold do DuckDB (ou adicionar um dataset de exemplo leve para deploy público contínuo).
 * Evoluir o processamento para **PySpark / Databricks** em uma segunda versão do projeto.
-* Expandir a ingestão para incluir todos os Pokémon (`POKEMON_LIMIT = None`) e dados de evolução/geração (`species`).
+* Expandir a ingestão para incluir todos os Pokémon (`POKEMON_LIMIT = None`).
 
 ---
 

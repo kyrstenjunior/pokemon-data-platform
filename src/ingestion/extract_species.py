@@ -39,4 +39,4 @@ def extract_species():
         client.close()
 
 if __name__ == "__main__":
-    extract_abilities()
+    extract_species()

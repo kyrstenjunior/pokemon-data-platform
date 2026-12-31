@@ -41,6 +41,7 @@ jobs:
                 mkdir -p data/bronze/pokemon
                 mkdir -p data/bronze/types
                 mkdir -p data/bronze/abilities
+                mkdir -p data/bronze/species
                 mkdir -p data/silver
                 mkdir -p data/gold
 
@@ -63,6 +64,7 @@ jobs:
                 python -m src.ingestion.extract_pokemon
                 python -m src.ingestion.extract_types
                 python -m src.ingestion.extract_abilities
+                python -m src.ingestion.extract_species
 
             # 6. Transformação Bronze -> Silver
             - name: Bronze to Silver
