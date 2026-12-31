@@ -1,5 +1,5 @@
 with source as (
-    select * from read_parquet('../data/silver/pokemon_species.parquet')
+    select * from read_parquet('data/silver/pokemon_species.parquet')
 )
 
 select

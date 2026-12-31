@@ -167,7 +167,7 @@ def process_species(species_data: list[dict]) -> tuple[pd.DataFrame, pd.DataFram
 
         df_generations = pd.DataFrame(generations_rows)
 
-        return df_species, df_generations
+    return df_species, df_generations
 
 def save_parquet(df: pd.DataFrame, name: str):
     """Salva um DataFrame em Parquet na camada Silver"""
