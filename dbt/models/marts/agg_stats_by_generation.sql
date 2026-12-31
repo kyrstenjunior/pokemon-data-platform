@@ -14,8 +14,8 @@ select
     round(avg(s.total_base_stat), 1) as avg_total_base_stats,
     round(avg(s.hp), 1) as avg_hp,
     round(avg(s.attack), 1) as avg_attack,
-    rount(avg(s.defense), 1) as avg_defense,
-    rount(avg(s.speed), 1) as avg_speed
+    round(avg(s.defense), 1) as avg_defense,
+    round(avg(s.speed), 1) as avg_speed
 from pokemon p
 left join stats s
     on p.pokemon_id = s.pokemon_id
