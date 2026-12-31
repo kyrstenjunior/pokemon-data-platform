@@ -1,6 +1,6 @@
 with pokemon as (
     select * from {{ ref('dim_pokemon') }}
-)
+),
 
 stats as (
     select * from {{ ref('fact_pokemon_stats') }}
